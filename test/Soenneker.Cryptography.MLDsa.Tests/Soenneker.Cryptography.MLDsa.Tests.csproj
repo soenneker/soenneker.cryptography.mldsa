@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+    <PropertyGroup>
+        <OutputType>Exe</OutputType>
+        <TargetFrameworks>net10.0;net11.0</TargetFrameworks>
+
+        <Nullable>enable</Nullable>
+        <IsPackable>false</IsPackable>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <None Update="Vectors/**/*" CopyToOutputDirectory="PreserveNewest" />
+        <PackageReference Include="TUnit" Version="1.90.6" />
+    </ItemGroup>
+
+    <ItemGroup>
+        <ProjectReference Include="..\..\src\Soenneker.Cryptography.MLDsa\Soenneker.Cryptography.MLDsa.csproj" />
+    </ItemGroup>
+
+</Project>
