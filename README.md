@@ -14,7 +14,7 @@ dotnet add package Soenneker.Cryptography.MLDsa
 
 ## Signing and verification
 
-The library targets .NET 10 and supports ML-DSA-44, ML-DSA-65, and ML-DSA-87. Choose the parameter set required by your protocol. Check native support at application startup on each deployment target. On Linux the .NET provider requires OpenSSL 3.5 or later.
+The library targets .NET 11 and supports ML-DSA-44, ML-DSA-65, and ML-DSA-87. Choose the parameter set required by your protocol. Check native support at application startup on each deployment target. On Linux the .NET provider requires OpenSSL 3.5 or later.
 
 ```csharp
 using System;

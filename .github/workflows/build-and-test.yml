@@ -32,9 +32,7 @@ jobs:
       - name: Setup .NET
         uses: actions/setup-dotnet@v6
         with:
-          dotnet-version: |
-            10.0.x
-            11.0.100
+          dotnet-version: '11.0.100'
 
       - name: Restore tests
         run: dotnet restore test/Soenneker.Cryptography.MLDsa.Tests/Soenneker.Cryptography.MLDsa.Tests.csproj --verbosity minimal
