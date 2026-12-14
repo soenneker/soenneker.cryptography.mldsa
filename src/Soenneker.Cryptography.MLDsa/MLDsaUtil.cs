@@ -1,4 +1,5 @@
 using System;
+using System.Buffers;
 using System.Security.Cryptography;
 using NativeKey = System.Security.Cryptography.MLDsa;
 
@@ -24,7 +25,19 @@ public static class MLDsaUtil
     /// <summary>Signs the message and returns a standard padded Base64 signature.</summary>
     public static string SignBase64(NativeKey privateKey, ReadOnlySpan<byte> message, ReadOnlySpan<byte> context = default)
     {
-        return Convert.ToBase64String(Sign(privateKey, message, context));
+        ArgumentNullException.ThrowIfNull(privateKey);
+        int size = privateKey.Algorithm.SignatureSizeInBytes;
+        byte[] buffer = ArrayPool<byte>.Shared.Rent(size);
+        try
+        {
+            Span<byte> signature = buffer.AsSpan(0, size);
+            privateKey.SignData(message, signature, context);
+            return Convert.ToBase64String(signature);
+        }
+        finally
+        {
+            ArrayPool<byte>.Shared.Return(buffer, clearArray: true);
+        }
     }
 
     /// <summary>Verifies a detached signature using an existing key handle. Returns false for a mismatch or an incorrect signature length.</summary>
@@ -63,10 +76,18 @@ public static class MLDsaUtil
         if (publicKeyBase64.Length != ((keySize + 2) / 3) * 4 || signatureBase64.Length != ((signatureSize + 2) / 3) * 4)
             return false;
 
-        var publicKey = new byte[keySize];
-        var signature = new byte[signatureSize];
-        return Convert.TryFromBase64Chars(publicKeyBase64, publicKey, out int keyBytes) && keyBytes == keySize
-            && Convert.TryFromBase64Chars(signatureBase64, signature, out int signatureBytes) && signatureBytes == signatureSize
-            && Verify(algorithm, publicKey, message, signature, context);
+        byte[] buffer = ArrayPool<byte>.Shared.Rent(keySize + signatureSize);
+        try
+        {
+            Span<byte> publicKey = buffer.AsSpan(0, keySize);
+            Span<byte> signature = buffer.AsSpan(keySize, signatureSize);
+            return Convert.TryFromBase64Chars(publicKeyBase64, publicKey, out int keyBytes) && keyBytes == keySize
+                && Convert.TryFromBase64Chars(signatureBase64, signature, out int signatureBytes) && signatureBytes == signatureSize
+                && Verify(algorithm, publicKey, message, signature, context);
+        }
+        finally
+        {
+            ArrayPool<byte>.Shared.Return(buffer, clearArray: true);
+        }
     }
 }
